@@ -128,9 +128,6 @@ select{padding:6px;min-width:0}
     <p class="small">Touche un élément pour le réintégrer.</p>
     <div id="excludedList" class="excl"></div>
     <div class="row"><button id="resetBtn" class="small">Tout réintégrer</button></div>
-    <p class="small">Pour passer d'une version à l'autre : copie la sauvegarde ici, puis colle-la dans la nouvelle version.</p>
-    <textarea id="bkTxt" rows="3" style="width:100%;box-sizing:border-box;font:13px monospace" placeholder="Colle ta sauvegarde ici"></textarea>
-    <div class="row"><button id="bkCopy" class="small">Copier ma sauvegarde</button><button id="bkLoad" class="small">Restaurer</button></div>
   </div>
 </div>
 <div>
@@ -602,23 +599,6 @@ function fail(){
     $('feedback').style.color='#dc2626'; $('nextBtn').style.display=''; return;
   }
   dead.add(cur.id); toast('Image introuvable, passée'); next();
-};
-// Sauvegarde transportable : exclusions et hésitations (s'ajoutent à celles déjà présentes)
-$('bkCopy').onclick=()=>{
-  const a=$('bkTxt'); a.value=JSON.stringify({ex:[...excl],conf,st:stat,nq,lv:level}); a.select();
-  let ok=false; try{ok=document.execCommand('copy')}catch(e){}
-  toast(ok?'Sauvegarde copiée':'Appuie longuement sur le texte pour le copier');
-};
-$('bkLoad').onclick=()=>{
-  try{
-    const s=JSON.parse($('bkTxt').value.trim());
-    if(!Array.isArray(s.ex)) throw 0;
-    s.ex.filter(byId).forEach(id=>excl.add(id)); save(K.ex,[...excl]);
-    Object.entries(s.conf||{}).forEach(([a,l])=>l.forEach(b=>{if(byId(a)&&byId(b)) link(a,b,true);}));
-    if(s.st){Object.assign(stat,s.st); nq=Math.max(nq,s.nq||0); save(K.st,stat); save('quiz_nq',nq);}
-    if(typeof s.lv==='number'){level=s.lv; save(K.lv,level);}
-    $('bkTxt').value=''; renderExcl(); next(); toast('Sauvegarde restaurée');
-  }catch(e){ toast('Sauvegarde illisible'); }
 };
 // Signalements : gardés sur l'appareil, à copier dans la conversation (la page n'envoie rien)
 let bugs=load('quiz_bugs',[]);
