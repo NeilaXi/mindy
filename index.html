@@ -63,7 +63,9 @@ select{padding:6px;min-width:0}
 .paint canvas{width:auto;max-width:100%;max-height:42dvh;margin:0 auto}
 .palette{margin-top:6px;gap:6px}
 .sw{width:32px;height:32px}
-#cat{flex:1}
+.catrow{margin:4px 0}
+.catrow label{margin-right:10px;white-space:nowrap}
+#catBtn{flex:1}
 #mode{flex:none}
 #actions{margin-top:auto;padding-top:6px}
 #actions button{flex:1;font-size:13px;padding:9px 4px}
@@ -77,25 +79,7 @@ select{padding:6px;min-width:0}
 
   <div class="card" id="main">
     <div class="row">
-      <select id="cat">
-        <option value="pays">Drapeaux – Pays</option>
-        <option value="usa">Drapeaux – États-Unis</option>
-        <option value="terr">Drapeaux – Territoires</option>
-        <option value="tous">Drapeaux – Tous</option>
-        <option value="celeb">Célébrités historiques</option>
-        <option value="capitales">Capitales</option>
-        <option value="formes">Forme des pays</option>
-        <option value="constellations">Constellations</option>
-        <option value="planetes">Astres (en ligne)</option>
-        <option value="dinos">Dinosaures</option>
-        <option value="braille">Braille – Alphabet</option>
-        <option value="morse">Morse – Alphabet</option>
-        <option value="villes">Villes (en ligne)</option>
-        <option value="oeuvres">Art – Œuvres (en ligne)</option>
-        <option value="artistes">Art – Artistes (en ligne)</option>
-        <option value="courants">Art – Courants (en ligne)</option>
-        <option value="mix">Tous les thèmes</option>
-      </select>
+      <button id="catBtn" class="small" style="flex:1">Catégories</button>
       <select id="mode">
         <option value="qcm">QCM</option>
         <option value="saisie">Saisie</option>
@@ -126,6 +110,8 @@ select{padding:6px;min-width:0}
     <div class="row"><b>Options</b><button id="closeBtn" class="small">Fermer ✕</button></div>
     <p><label class="small"><input type="checkbox" id="hideChk"> Masquer les choix</label></p>
     <p><label class="small"><input type="checkbox" id="tapChk"> Second appui pour continuer</label></p>
+    <p><b class="small">Catégories</b></p>
+    <div id="catList"></div>
     <p><b class="small">Éléments exclus</b></p>
     <p class="small">Touche un élément pour le réintégrer.</p>
     <div id="excludedList" class="excl"></div>
@@ -164,10 +150,24 @@ const PALETTE=[{nom:'rouge',hex:'#d52b1e'},{nom:'blanc',hex:'#ffffff'},{nom:'ble
 
 const $=id=>document.getElementById(id);
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-']/g,' ').toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
-let groupe=load('quiz_groupe','pays');
+const CATS=[
+  ['Drapeaux',[['pays','Pays'],['usa','États-Unis'],['terr','Territoires']]],
+  ['Géographie',[['capitales','Capitales'],['formes','Forme des pays'],['villes','Villes (en ligne)'],['dep-blason','Départements – blasons',true],['dep-carte','Départements – cartes',true]]],
+  ['Célébrités',[['celeb','Célébrités historiques']]],
+  ['Art',[['oeuvres','Œuvres (en ligne)'],['artistes','Artistes (en ligne)'],['courants','Courants (en ligne)']]],
+  ['Astres',[['planetes','Astres (en ligne)']]],
+  ['Constellations',[['constellations','Constellations']]],
+  ['Dinosaures',[['dinos','Dinosaures']]],
+  ['Braille',[['braille','Alphabet braille']]],
+  ['Morse',[['morse','Alphabet morse']]]
+];
+const ALL_KEYS=CATS.flatMap(c=>c[1].filter(x=>!x[2]).map(x=>x[0]));
+const oldG=load('quiz_groupe',null);
+let sel=new Set(load('quiz_sel', oldG==='mix'?ALL_KEYS:oldG==='tous'?['pays','usa','terr']:[oldG||'pays']).filter(k=>ALL_KEYS.includes(k)));
+if(!sel.size) sel=new Set(['pays']);
 const isFlag=d=>['pays','usa','terr'].includes(d.g);
 const theme=d=>isFlag(d)?'drapeaux':d.g;
-const inGroup=()=>DATA.filter(d=>groupe==='mix'||(groupe==='tous'?theme(d)==='drapeaux':d.g===groupe));
+const inGroup=()=>DATA.filter(d=>sel.has(d.g));
 const pool=()=>inGroup().filter(d=>!excl.has(d.id)&&!dead.has(d.id));
 const compat=(a,b)=>a.g!=='celeb'||b.g!=='celeb'||a.tags.includes('f')===b.tags.includes('f');
 // une seule proposition par nom (un artiste ou un courant revient sur plusieurs œuvres)
@@ -196,8 +196,8 @@ function pick(){
   if(!p.length) return null;
   // mode « Tous » : chaque groupe passe à son tour, dans un ordre mélangé
   let list=p;
-  if(groupe==='tous'||groupe==='mix'){
-    const part=groupe==='mix'?theme:(d=>d.g);
+  if(sel.size>1){
+    const part=d=>d.g;
     const keys=[...new Set(p.map(part))];
     turn=turn.filter(k=>keys.includes(k));
     if(!turn.length) turn=shuffle(keys);
@@ -643,13 +643,32 @@ $('hList').onclick=e=>{
 $('mode').onchange=next;
 // « Contours » n'est proposé que pour les drapeaux
 function modesDispo(){
-  const o=$('mode').querySelector('[value=contour]'), ok=['pays','usa','terr','tous'].includes(groupe);
+  const o=$('mode').querySelector('[value=contour]'), ok=[...sel].every(k=>['pays','usa','terr'].includes(k));
   o.hidden=o.disabled=!ok;
   if(!ok&&$('mode').value==='contour') $('mode').value='qcm';
 }
-$('cat').value=groupe;
+function renderCats(){
+  const box=$('catList'); box.innerHTML='';
+  for(const [nom,subs] of CATS){
+    const row=document.createElement('div'); row.className='catrow';
+    row.innerHTML='<b class="small">'+nom+'</b> ';
+    for(const [k,lab,todo] of subs){
+      const l=document.createElement('label'); l.className='small';
+      const c=document.createElement('input'); c.type='checkbox'; c.value=k; c.checked=sel.has(k); c.disabled=!!todo;
+      c.onchange=()=>{
+        if(c.checked) sel.add(k);
+        else { if(sel.size===1){ c.checked=true; return; } sel.delete(k); }
+        save('quiz_sel',[...sel]); turn=[]; modesDispo(); next();
+      };
+      l.append(c,' '+lab+(todo?' (bientôt)':''));
+      row.append(l);
+    }
+    box.append(row);
+  }
+}
+renderCats();
 modesDispo();
-$('cat').onchange=e=>{groupe=e.target.value; save('quiz_groupe',groupe); turn=[]; modesDispo(); next();};
+$('catBtn').onclick=()=>$('settingsBtn').click();
 $('hideChk').checked=hide;
 $('hideChk').onchange=e=>{hide=e.target.checked; save(K.hd,hide); next();};
 $('settingsBtn').onclick=()=>{
