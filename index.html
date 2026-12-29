@@ -63,8 +63,9 @@ select{padding:6px;min-width:0}
 .paint canvas{width:auto;max-width:100%;max-height:42dvh;margin:0 auto}
 .palette{margin-top:6px;gap:6px}
 .sw{width:32px;height:32px}
-.catrow{margin:4px 0}
-.catrow label{margin-right:10px;white-space:nowrap}
+.catrow{margin:6px 0;text-align:left}
+.catrow .subs{margin-left:12px;padding-left:10px;border-left:2px solid #e5e7eb}
+.catrow label{display:block;margin:3px 0;white-space:nowrap}
 #catBtn{flex:1}
 #mode{flex:none}
 #actions{margin-top:auto;padding-top:6px}
@@ -655,7 +656,8 @@ function renderCats(){
   const box=$('catList'); box.innerHTML='';
   for(const [nom,subs] of CATS){
     const row=document.createElement('div'); row.className='catrow';
-    row.innerHTML='<b class="small">'+nom+'</b> ';
+    row.innerHTML='<b class="small">'+nom+'</b>';
+    const subsBox=document.createElement('div'); subsBox.className='subs';
     for(const [k,lab,todo] of subs){
       const l=document.createElement('label'); l.className='small';
       const c=document.createElement('input'); c.type='checkbox'; c.value=k; c.checked=sel.has(k); c.disabled=!!todo;
@@ -665,8 +667,9 @@ function renderCats(){
         save('quiz_sel',[...sel]); turn=[]; modesDispo(); next();
       };
       l.append(c,' '+lab+(todo?' (bientôt)':''));
-      row.append(l);
+      subsBox.append(l);
     }
+    row.append(subsBox);
     box.append(row);
   }
 }
