@@ -115,7 +115,7 @@ select{padding:6px;min-width:0}
     <p><b class="small">Éléments exclus</b></p>
     <p class="small">Touche un élément pour le réintégrer.</p>
     <div id="excludedList" class="excl"></div>
-    <div class="row"><button id="resetBtn" class="small">Tout réintégrer</button></div>
+    <div class="row"><button id="resetBtn" class="small">Tout réintégrer</button><button id="scoreReset" class="small">Réinitialiser le score</button></div>
   </div>
 </div>
 <div>
@@ -145,6 +145,7 @@ let level=load(K.lv,0.5);        // 0 = facile, 1 = propositions très proches
 let hide=load(K.hd,false);       // masquer les choix tant qu'on ne clique pas
 let revealed=false;
 let cur=null,last=null,answered=false,sess={ok:0,n:0};
+let score=load('quiz_score',{ok:0,n:0,streak:0,best:0});
 let curMode='',paintSel='#d52b1e';
 const PALETTE=[{nom:'rouge',hex:'#d52b1e'},{nom:'blanc',hex:'#ffffff'},{nom:'bleu',hex:'#1f4e9c'},{nom:'vert',hex:'#2e8b3d'},{nom:'jaune',hex:'#f5c400'},{nom:'noir',hex:'#000000'},{nom:'orange',hex:'#f28c28'}];
 
@@ -244,7 +245,8 @@ function distractors(item){
 }
 
 function updStats(){
-  $('stats').textContent=`Session ${sess.ok}/${sess.n} · vus ${pool().filter(vu).length}/${pool().length} · à revoir ${pool().filter(echu).length}`;
+  const pct=score.n?Math.round(score.ok/score.n*100):0;
+  $('stats').textContent=`${score.ok}/${score.n} ${pct}% · série ${score.streak} (record ${score.best}) · vus ${pool().filter(vu).length}/${pool().length} · à revoir ${pool().filter(echu).length}`;
   $('level').textContent=`Difficulté ${Math.round(level*100)}%`;
 }
 
@@ -520,6 +522,8 @@ function answer(ok,btn){
   noter(cur.id,ok);
   level=Math.min(1,Math.max(0,level+(ok?0.04:-0.06))); save(K.lv,level);
   sess.n++; if(ok) sess.ok++;
+  score.n++; if(ok){ score.ok++; score.streak++; score.best=Math.max(score.best,score.streak); } else score.streak=0;
+  save('quiz_score',score);
   renderHesit();
   if(ok && curMode==='contour'){ startPaint(); updStats(); return; }
   document.querySelectorAll('#area button').forEach(b=>{
@@ -682,6 +686,9 @@ $('excludedList').onclick=e=>{
   if(!id) return;
   excl.delete(id); save(K.ex,[...excl]);
   renderExcl(); updStats();
+};
+$('scoreReset').onclick=()=>{
+  score={ok:0,n:0,streak:0,best:0}; save('quiz_score',score); updStats();
 };
 $('resetBtn').onclick=()=>{
   excl.clear(); save(K.ex,[]);
