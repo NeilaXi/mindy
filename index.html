@@ -675,8 +675,9 @@ function renderCats(){
       const c=document.createElement('input'); c.type='checkbox'; c.value=k; c.checked=sel.has(k); c.disabled=!!todo;
       c.onchange=()=>{
         if(c.checked) sel.add(k);
-        else { if(sel.size===1){ c.checked=true; return; } sel.delete(k); }
-        save('quiz_sel',[...sel]); turn=[]; modesDispo(); next();
+        else sel.delete(k);
+        save('quiz_sel',[...sel]); turn=[]; modesDispo();
+        if(sel.size) next(); else toast('Aucune catégorie : coche-en une pour jouer');
       };
       l.append(c,' '+lab+(todo?' (bientôt)':''));
       subsBox.append(l);
@@ -690,12 +691,14 @@ modesDispo();
 $('catBtn').onclick=()=>$('settingsBtn').click();
 $('hideChk').checked=hide;
 $('hideChk').onchange=e=>{hide=e.target.checked; save(K.hd,hide); next();};
+const canCloseSettings=()=>{ if(sel.size) return true; toast('Coche au moins une catégorie pour fermer'); return false; };
 $('settingsBtn').onclick=()=>{
   const s=$('settings');
+  if(s.style.display!=='none'&&!canCloseSettings()) return;
   s.style.display=s.style.display==='none'?'block':'none';
   renderExcl();
 };
-$('closeBtn').onclick=()=>$('settings').style.display='none';
+$('closeBtn').onclick=()=>{ if(canCloseSettings()) $('settings').style.display='none'; };
 $('excludedList').onclick=e=>{
   const id=e.target.dataset.id;
   if(!id) return;
