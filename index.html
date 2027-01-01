@@ -635,7 +635,8 @@ $('bugClose').onclick=()=>$('bugBox').style.display='none';
 $('bugSave').onclick=()=>{
   if(!cur) return;
   const props=[...document.querySelectorAll('#area [data-id]')].map(b=>byId(b.dataset.id).nom);
-  bugs.push(`${cur.nom} | ${curMode}${props.length?' | '+props.join(', '):''} | ${$('bugTxt').value.trim()||'sans détail'}`);
+  const src=(FLAGS[cur.code]||'').startsWith('data:')?'image intégrée':(FLAGS[cur.code]||'');
+  bugs.push(`${cur.nom} | ${curMode} | id ${cur.id} | ${src}${props.length?' | '+props.join(', '):''} | ${$('bugTxt').value.trim()||'sans détail'}`);
   save('quiz_bugs',bugs); $('bugTxt').value=''; showBugs(); toast('Erreur enregistrée');
 };
 $('bugCopy').onclick=()=>{
