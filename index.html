@@ -68,6 +68,8 @@ select{padding:6px;min-width:0}
 .catrow .subs{margin-left:12px;padding-left:10px;border-left:2px solid #e5e7eb}
 .catrow label{display:block;margin:3px 0;white-space:nowrap}
 #catBtn{flex:1}
+#diffRow{justify-content:center;gap:6px;margin-top:6px}
+.diff.on{background:#2563eb;color:#fff;border-color:#2563eb}
 #mode{flex:none}
 #actions{margin-top:auto;padding-top:6px}
 #actions button{flex:1;font-size:13px;padding:9px 4px}
@@ -99,6 +101,7 @@ select{padding:6px;min-width:0}
       <div class="acwrap"><input type="text" id="hInp" autocomplete="off" placeholder="Nom…"><div id="hSugg" class="sugg" style="display:none"></div></div>
       <div id="hList" class="excl"></div>
     </div>
+    <div class="row" id="diffRow"><span class="small">Difficulté ressentie :</span><button class="small diff" data-d="1">Facile</button><button class="small diff" data-d="2">Moyen</button><button class="small diff" data-d="3">Difficile</button></div>
     <div class="row" id="actions">
       <button id="hesitBtn" class="small">🤔 Hésité</button>
       <button id="excludeBtn" class="small">✖ Exclure</button>
@@ -276,7 +279,7 @@ function next(){
     return;
   }
   $('excludeBtn').style.display='';
-  cur=pick(); last=cur;
+  cur=pick(); last=cur; updDiff();
   $('quest').textContent=cur.q||'';
   show(cur);
   let m=$('mode').value;
@@ -715,7 +718,14 @@ $('resetBtn').onclick=()=>{
   renderExcl(); updStats();
 };
 
-const DATA_KEYS=['quiz_excl','quiz_stat','quiz_lvl','quiz_hide','quiz_conf','quiz_nq','quiz_score','quiz_streaks','quiz_sel','quiz_tap','quiz_bugs'];
+const DATA_KEYS=['quiz_excl','quiz_stat','quiz_lvl','quiz_hide','quiz_conf','quiz_nq','quiz_score','quiz_streaks','quiz_sel','quiz_tap','quiz_bugs','quiz_diff'];
+let userDiff=load('quiz_diff',{});
+function updDiff(){ document.querySelectorAll('.diff').forEach(b=>b.classList.toggle('on', !!cur && userDiff[cur.id]===+b.dataset.d)); }
+document.querySelectorAll('.diff').forEach(b=>b.onclick=()=>{
+  if(!cur) return; const d=+b.dataset.d;
+  if(userDiff[cur.id]===d) delete userDiff[cur.id]; else userDiff[cur.id]=d;
+  save('quiz_diff',userDiff); updDiff();
+});
 $('exportBtn').onclick=()=>{
   const d={}; DATA_KEYS.forEach(k=>{const v=load(k,null); if(v!==null) d[k]=v;});
   const a=$('dataBox'); a.value=JSON.stringify({v:1,date:new Date().toISOString().slice(0,10),data:d});
