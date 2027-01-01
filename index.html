@@ -173,7 +173,10 @@ const CATS=[
   ['Braille',[['braille','Alphabet braille']]],
   ['Morse',[['morse','Alphabet morse']]],
   ['Tableau périodique',[['pt-num-sym','50 → Sn'],['pt-num-nom','50 → étain'],['pt-nom-num','étain → 50'],['pt-nom-sym','étain → Sn'],['pt-sym-num','Sn → 50'],['pt-sym-nom','Sn → étain']]],
-  ['Calcul mental',[['calcul','Mixte'],['calc-mult','Multiplication'],['calc-div','Division'],['calc-frac','Fractions'],['calc-pct','Pourcentages'],['calc-par','Parenthèses']]]
+  ['Calcul mental',[['calcul','Mixte'],['calc-mult','Multiplication'],['calc-div','Division'],['calc-frac','Fractions'],['calc-pct','Pourcentages'],['calc-par','Parenthèses']]],
+  ['Art appliquée',[['design','Mobilier de designer',true]]],
+  ['Architecture',[['archi-archi','Architecte',true],['archi-ville','Ville',true],['archi-style','Style',true]]],
+  ['Animaux',[['chevaux','Chevaux',true],['chiens','Chiens',true],['chats','Chats',true]]]
 ];
 const ALL_KEYS=CATS.flatMap(c=>c[1].filter(x=>!x[2]).map(x=>x[0]));
 const oldG=load('quiz_groupe',null);
